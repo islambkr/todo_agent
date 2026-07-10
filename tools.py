@@ -23,6 +23,7 @@ def list_tasks (include_done: bool = True) -> str:
                 status = "done" if task.done else "pending"
             tasks_str.append(f"#{task.id}: {task.title} [{task.priority}] ({status})")
         return "\n".join(tasks_str)
+    
 @tool
 def mark_done(task_id: int) -> str:
     """mark a task as done and return a confirmation message."""
