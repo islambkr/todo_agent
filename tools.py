@@ -1,8 +1,8 @@
 from langchain_core.tools import tool
-from state import STATE, Task
+from state import STATE, Task, Priority
 
 @tool
-def add_task(title: str, priority: str = "normal") -> str:
+def add_task(title: str, priority: Priority = "normal") -> str:
     """Add a new todo task with a title and optional priority (low, normal, high) set to normal as default. Return a confirmation message."""
     task = Task(id=STATE.next_id, title=title, priority=priority)
     STATE.tasks.append(task)
@@ -13,7 +13,7 @@ def add_task(title: str, priority: str = "normal") -> str:
 def list_tasks (include_done: bool = True) -> str:
     """List the todo tasks. By default (include_done=True) show EVERY task, both pending and done. Pass include_done=False ONLY when the user explicitly asks for pending/remaining/unfinished tasks. Return a well formatted string of tasks."""
     if not STATE.tasks:
-        return "You have no tasks to do for now"
+        return "You have no tasks for now"
     else:
         tasks_str = []
         for task in STATE.tasks: 
@@ -22,7 +22,10 @@ def list_tasks (include_done: bool = True) -> str:
             else:
                 status = "done" if task.done else "pending"
             tasks_str.append(f"#{task.id}: {task.title} [{task.priority}] ({status})")
-        return "\n".join(tasks_str)
+        if not tasks_str: 
+            return "You have no pending tasks"
+        else: 
+            return "\n".join(tasks_str)
     
 @tool
 def mark_done(task_id: int) -> str:
