@@ -1,9 +1,16 @@
 from langchain_core.tools import tool
-from state import STATE, Task
+from state import STATE, Task, VALID_PRIORITIES
 
 @tool
 def add_task(title: str, priority: str = "normal") -> str:
     """Add a new todo task with a title and optional priority (low, normal, high) set to normal as default. Return a confirmation message."""
+    priority = priority.strip().lower()
+    if priority not in VALID_PRIORITIES:
+        return (
+            f"Invalid priority '{priority}'. "
+            f"Valid priorities are: {', '.join(VALID_PRIORITIES)}. "
+            "Task was not added."
+        )
     task = Task(id=STATE.next_id, title=title, priority=priority)
     STATE.tasks.append(task)
     STATE.next_id += 1

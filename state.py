@@ -1,6 +1,7 @@
 from dataclasses import dataclass, field
-from typing import Literal
+from typing import Literal, get_args
 Priority = Literal["low", "normal", "high"]
+VALID_PRIORITIES: tuple[str, ...] = get_args(Priority)
 
 @dataclass
 class Task:
