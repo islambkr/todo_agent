@@ -48,3 +48,20 @@ def delete_task(task_id: int) -> str:
             STATE.tasks.remove(task)
             return f"task {task.id}: {task.title} deleted successfully"
     return f"No task found with id {task_id}."
+
+@tool
+def change_priority(task_id: int, priority: str) -> str:
+    """Change the priority of a task when given its id and return a confirmation message"""
+    priority = priority.strip().lower()
+    if priority not in VALID_PRIORITIES:
+        return (
+            f"Invalid priority '{priority}'. "
+            f"Valid priorities are: {', '.join(VALID_PRIORITIES)}. "
+            "Priority was not changed."
+        )
+    for task in STATE.tasks:
+        if task.id == task_id:
+            old_priority = task.priority
+            task.priority = priority
+            return f"Changed priority of task {task.id}: {task.title} from {old_priority} to {task.priority}"
+    return f"No task found with id {task_id}."
