@@ -11,19 +11,23 @@ state; the model only decides which tool to call and how to explain the result.
 - A local [Ollama](https://ollama.com) model, used through `ChatOllama`
 - LangChain `create_agent` with four `@tool` functions
 - In-memory state only — tasks are gone when the program exits
+- JSON-based trace logging for each interaction
 
-## Layout
+## Project layout
 
-- `agent.py` — model + agent wiring and the CLI loop
-- `tools.py` — `add_task`, `list_tasks`, `mark_done`, `delete_task`
-- `state.py` — `Task` / `TodoState` dataclasses and the one global `STATE`
-- `prompts.py` — the system prompt
-- `run_log.md` — recorded real terminal sessions
+- `agent.py` — model wiring, CLI loop, and trace logging integration
+- `tools.py` — `add_task`, `list_tasks`, `mark_done`, and `delete_task`
+- `state.py` — `Task` / `TodoState` dataclasses and the global `STATE`
+- `prompts.py` — the system prompt used to guide the model
+- `trace_log.py` — helper functions for appending and loading JSON trace logs
+- `tests/test_trace_log.py` — regression test for the JSON logger
+- `run_log.json` — conversation trace stored as JSON
 
 ## Requirements
 
-- Python **3.10+** (developed on 3.12 — the system Python 3.9 on macOS is too old for langchain 1.x)
-- Ollama installed, with a model that supports tool calling. This project uses `gemma4:e2b-mlx`.
+- Python **3.10+** (developed on 3.12)
+- Ollama installed, with a model that supports tool calling
+- This project uses `gemma4:e2b-mlx`
 
 ## Setup
 
@@ -55,4 +59,10 @@ Delete the call mentor task.
 What remains?
 ```
 
-Type `exit` to quit. See `run_log.md` for real recorded sessions.
+Type `exit` to quit. Each interaction is appended to `run_log.json` as a JSON entry.
+
+## Test
+
+```bash
+python -m pytest -q
+```

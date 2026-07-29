@@ -1,9 +1,16 @@
 from langchain_core.tools import tool
-from state import STATE, Task
+from state import STATE, Task, VALID_PRIORITIES
 
 @tool
 def add_task(title: str, priority: str = "normal") -> str:
     """Add a new todo task with a title and optional priority (low, normal, high) set to normal as default. Return a confirmation message."""
+    priority = priority.strip().lower()
+    if priority not in VALID_PRIORITIES:
+        return (
+            f"Invalid priority '{priority}'. "
+            f"Valid priorities are: {', '.join(VALID_PRIORITIES)}. "
+            "Task was not added."
+        )
     task = Task(id=STATE.next_id, title=title, priority=priority)
     STATE.tasks.append(task)
     STATE.next_id += 1
@@ -40,4 +47,21 @@ def delete_task(task_id: int) -> str:
         if task_id== task.id:
             STATE.tasks.remove(task)
             return f"task {task.id}: {task.title} deleted successfully"
+    return f"No task found with id {task_id}."
+
+@tool
+def change_priority(task_id: int, priority: str) -> str:
+    """Change the priority of a task when given its id and return a confirmation message"""
+    priority = priority.strip().lower()
+    if priority not in VALID_PRIORITIES:
+        return (
+            f"Invalid priority '{priority}'. "
+            f"Valid priorities are: {', '.join(VALID_PRIORITIES)}. "
+            "Priority was not changed."
+        )
+    for task in STATE.tasks:
+        if task.id == task_id:
+            old_priority = task.priority
+            task.priority = priority
+            return f"Changed priority of task {task.id}: {task.title} from {old_priority} to {task.priority}"
     return f"No task found with id {task_id}."
